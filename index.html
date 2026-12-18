@@ -120,10 +120,17 @@ footer img{height:54px;margin-bottom:12px;display:block}
 .th-n{background-image:url(card-blank.jpg)}.th-c{background-image:url(card-blank-compleanno.jpg)}
 .gc{transition:background-image .2s}
 .gval{font-size:17px}
-@media(max-width:700px){.hero{background-position:91% center}.hero:before{background:linear-gradient(90deg,rgba(4,18,42,.9) 0%,rgba(4,18,42,.6) 50%,rgba(4,18,42,.1) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 28%)}}
+@media(max-width:700px){.hero{background-position:80% center}.hero:before{background:linear-gradient(90deg,rgba(4,18,42,.9) 0%,rgba(4,18,42,.6) 50%,rgba(4,18,42,.1) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 28%)}}
+
+.deep{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--hero) 80% center/cover no-repeat;opacity:.22;filter:blur(3px) saturate(.9)}
+.deep:after{content:"";position:absolute;inset:0;background:#02091a;opacity:var(--dk,0)}
+section,footer{position:relative;z-index:1}
+.alt{background:rgba(7,29,61,.72)}
+.dm{position:fixed;top:12px;right:12px;z-index:50;background:rgba(4,18,42,.6);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font:600 11px Montserrat,sans-serif;letter-spacing:.08em;color:var(--cy);backdrop-filter:blur(6px);pointer-events:none;opacity:0;transition:opacity .3s}
+.dm.on{opacity:1}
 </style>
 </head>
-<body>
+<body><div class="deep" id="deep"></div><div class="dm" id="dm">0 m</div>
 <header class="hero" id="top">
   <div class="wrap top"><img src="img-2.png" alt="Blue World Freediving"></div>
   <div class="wrap hero-body"><div class="hero-grid"><div>
@@ -274,5 +281,10 @@ if(r.ok&&j.url){location.href=j.url;return}throw new Error(j.error||'Errore')}ca
 <script>
 const st=document.getElementById('sticky'),h=document.querySelector('.hero');
 new IntersectionObserver(e=>st.classList.toggle('on',!e[0].isIntersecting),{threshold:.15}).observe(h);
+</script><script>
+(function(){const d=document.getElementById('deep'),m=document.getElementById('dm');
+function u(){const h=document.documentElement.scrollHeight-innerHeight,f=h>0?Math.min(1,Math.max(0,scrollY/h)):0;
+d.style.setProperty('--dk',(f*.55).toFixed(3));m.textContent='\u2212 '+Math.round(f*30)+' m';m.classList.toggle('on',scrollY>innerHeight*.5)}
+addEventListener('scroll',u,{passive:true});addEventListener('resize',u);u()})();
 </script></body>
 </html>
