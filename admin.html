@@ -19,6 +19,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .s-sent{color:var(--ok)}.s-paid{color:#ffd36b}.s-pending{color:var(--mut)}.s-failed{color:var(--bad)}
 .hide{display:none}.small{font-size:12px;color:var(--mut)}a{color:var(--cy)}
 .tbl{overflow-x:auto}
+select{width:100%;background:#0a2447;border:1px solid rgba(120,200,255,.18);border-radius:10px;color:#fff;font:600 15px Montserrat,system-ui,sans-serif;padding:12px 14px}
 </style></head><body><div class="w">
 <h1>Admin Gift Card</h1><p class="sub">Blue World Freediving · impostazioni pagamenti ed email</p>
 
@@ -54,6 +55,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
       <li>Incollala qui sopra, premi <b>Salva</b>, poi <b>Invia email di prova</b>.</li></ol></details>
   </div>
 
+  <div class="box"><h2>Ordine di prova</h2>
+    <p class="small">Crea un vero pagamento SumUp di importo ridotto, solo per provare tutto il percorso (pagamento, PDF, email a te). Poi puoi rimborsarlo da SumUp.</p>
+    <label for="t_amt">Importo in € (da 0,50 a 10)</label><input id="t_amt" type="number" min="0.5" max="10" step="0.5" value="1">
+    <label for="t_occ">Card</label><select id="t_occ"><option value="natale">Natale</option><option value="compleanno">Compleanno</option></select>
+    <div class="row"><button id="btest">Paga ordine di prova</button></div>
+    <div id="tmsg" class="msg"></div>
+  </div>
+
   <div class="box"><h2>Ordini recenti</h2><div class="tbl"><table><thead><tr><th>Data</th><th>Per / Da</th><th>Email</th><th>Codice</th><th>Stato</th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
     <p class="small" style="margin-top:10px">Stati: in attesa = non ancora pagato · pagato = incassato, email non partita · inviato = gift card consegnata · errore = vedi nota.</p>
     <div class="row"><button id="bout" class="g">Esci</button></div></div>
@@ -84,6 +93,7 @@ $('bsave').onclick=async function(){this.disabled=true;try{const v={SUMUP_API_KE
  const r=await api({action:'save',values:v});['k_sumup','k_mc','k_gu','k_gp'].forEach(i=>$(i).value='');say('amsg',r.saved?'Salvato ('+r.saved+' valori).':'Niente da salvare: i campi sono vuoti.',!!r.saved);load()}catch(e){say('amsg',e.message,false)}this.disabled=false};
 $('btsum').onclick=async function(){this.disabled=true;say('amsg','Controllo in corso…',true);try{const r=await api({action:'test_sumup'});say('amsg',r.message,r.ok)}catch(e){say('amsg',e.message,false)}this.disabled=false};
 $('btmail').onclick=async function(){this.disabled=true;say('amsg','Invio in corso…',true);try{const r=await api({action:'test_email'});say('amsg',r.message,r.ok)}catch(e){say('amsg',e.message,false)}this.disabled=false};
+$('btest').onclick=async function(){this.disabled=true;say('tmsg','Preparo il pagamento…',true);try{const r=await api({action:'test_order',amount:$('t_amt').value,occasion:$('t_occ').value});if(r.url){say('tmsg','Apro la pagina di pagamento SumUp…',true);location.href=r.url}else say('tmsg',r.message||r.error||'Errore',false)}catch(e){say('tmsg',e.message,false)}this.disabled=false};
 $('bout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 sb.auth.getSession().then(({data})=>{if(data.session)load()});
 </script></body></html>
