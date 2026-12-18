@@ -101,6 +101,25 @@ footer img{height:54px;margin-bottom:12px;display:block}
 .okmsg{color:#7be08f;font-weight:700;font-size:14px;display:none}
 .stepno{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#032033;color:var(--cy);font-size:14px;font-weight:800}
 .cta.ghost .stepno{background:var(--cy);color:#032033}
+
+.crea-grid{display:block}
+.crea-prev{position:static;max-width:980px;margin:0 auto}
+.formgrid{max-width:980px;margin:26px auto 0;grid-template-columns:1fr 1fr;gap:18px}
+.formgrid .full{grid-column:1/-1}
+@media(max-width:700px){.formgrid{grid-template-columns:1fr}}
+.form textarea{resize:none;line-height:1.35}
+.form textarea.bad,.form input.bad{border-color:#ff6b6b}
+.req{color:#ff8a8a;font-style:normal}
+.form .err{display:none;color:#ff8a8a;font-weight:600}
+.bad~.err{display:block}
+.occ{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:980px;margin:18px auto 20px}
+.occb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:rgba(10,36,71,.8);border:2px solid var(--line);border-radius:14px;color:#fff;padding:12px 14px;cursor:pointer;font-family:inherit}
+.occb b{font-size:16px}.occb small{color:var(--mut);font-size:12.5px}
+.occb.on{border-color:var(--cy);box-shadow:0 0 0 3px rgba(25,195,238,.2)}
+.th{display:block;width:100%;aspect-ratio:16/6;border-radius:8px;background-size:cover;background-position:center;margin-bottom:6px}
+.th-n{background-image:url(card-blank.jpg)}.th-c{background-image:url(card-blank-compleanno.jpg)}
+.gc{transition:background-image .2s}
+.gval{font-size:17px}
 </style>
 </head>
 <body>
@@ -128,32 +147,34 @@ footer img{height:54px;margin-bottom:12px;display:block}
 <section id="crea">
   <div class="wrap">
     <h2>Crea la tua gift card</h2>
-    <p class="sub">Scrivi per chi è e cosa vuoi dirgli: vedi subito com'è fatto il buono. Poi paghi 65 € e ricevi subito la gift card via email.</p>
-    <div class="crea-grid">
-      <form class="form" id="gform" autocomplete="off" onsubmit="return false">
-        <div><label for="f-per">Per (chi riceve il regalo)</label><input id="f-per" maxlength="28" placeholder="Es. Giulia Rossi"></div>
-        <div><label for="f-da">Da (il tuo nome)</label><input id="f-da" maxlength="26" placeholder="Es. Andrea"></div>
-        <div><label for="f-msg">Messaggio</label><input id="f-msg" maxlength="55" placeholder="Es. Buon Natale! Fai un bel respiro profondo."><small><span id="cnt">0</span>/55 caratteri</small></div>
-        <div><label for="f-mail">La tua email (dove ricevi la gift card)</label><input id="f-mail" type="email" placeholder="nome@email.it"></div>
-        <div class="steps2">
-          <input type="text" id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-          <a class="cta btn2 off" id="payBtn" href="#">Paga 65 € in sicurezza</a>
-          <div class="okmsg" id="errmsg" style="color:#ff8a8a"></div>
-          <p class="note" style="margin-top:2px">Paghi sul sito sicuro SumUp (carta, Apple Pay, Google Pay). Subito dopo il pagamento ricevi via email la gift card in PDF con il tuo codice, pronta da inoltrare o stampare.</p>
-        </div>
-      </form>
-      <div class="crea-prev"><div class="gcwrap" id="gcw"><div class="gc" id="gc"><div class="ga gval gs" style="left:60px;top:416px" id="v-per">Nome e cognome</div><div class="ga gval gs" style="left:360px;top:416px" id="v-da">Il tuo nome</div><div class="ga gval gs" style="left:60px;top:478px;font-style:italic;font-weight:500" id="v-msg">Il tuo messaggio</div><div class="ga gval gs" style="left:60px;top:540px" id="v-cod">BW-••••</div><div class="ga gval gs" style="left:360px;top:540px" id="v-scad">–</div></div></div><p class="note">Anteprima: il buono finale avrà il tuo codice e la scadenza a 1 anno dall'acquisto.</p></div>
+    <p class="sub">Scegli l'occasione, scrivi per chi è e cosa vuoi dirgli: vedi subito com'è fatto il buono. Poi paghi 65 € e ricevi subito la gift card via email.</p>
+    <div class="occ" role="radiogroup" aria-label="Scegli la card">
+      <button type="button" class="occb on" data-occ="natale" role="radio" aria-checked="true"><span class="th th-n"></span><b>Card Natale</b><small>Luci, neve e Babbo Natale sub</small></button>
+      <button type="button" class="occb" data-occ="compleanno" role="radio" aria-checked="false"><span class="th th-c"></span><b>Card Compleanno</b><small>Coriandoli e "Buon compleanno"</small></button>
     </div>
+    <div class="crea-prev"><div class="gcwrap" id="gcw"><div class="gc" id="gc"><div class="ga gval gs" style="left:60px;top:416px" id="v-per">Nome e cognome</div><div class="ga gval gs" style="left:360px;top:416px" id="v-da">Il tuo nome</div><div class="ga gval gs" style="left:60px;top:478px;font-style:italic;font-weight:500" id="v-msg">Il tuo messaggio</div><div class="ga gval gs" style="left:60px;top:540px" id="v-cod">BW-••••</div><div class="ga gval gs" style="left:360px;top:540px" id="v-scad">–</div></div></div><p class="note">Anteprima: il buono finale avrà il tuo codice e la scadenza a 1 anno dall'acquisto.</p></div>
+    <form class="form formgrid" id="gform" autocomplete="off" novalidate onsubmit="return false">
+      <div><label for="f-per">Per (chi riceve il regalo) <i class="req">*</i></label><input id="f-per" maxlength="28" required placeholder="Es. Giulia Rossi"><small class="err">Campo obbligatorio</small></div>
+      <div><label for="f-da">Da (il tuo nome) <i class="req">*</i></label><input id="f-da" maxlength="26" required placeholder="Es. Andrea"><small class="err">Campo obbligatorio</small></div>
+      <div class="full"><label for="f-msg">Messaggio <i class="req">*</i></label><textarea id="f-msg" rows="2" maxlength="55" required placeholder="Es. Buon Natale! Fai un bel respiro profondo."></textarea><small class="cn"><span id="cnt">0</span>/55 caratteri</small><small class="err">Campo obbligatorio</small></div>
+      <div class="full"><label for="f-mail">La tua email (dove ricevi la gift card) <i class="req">*</i></label><input id="f-mail" type="email" required placeholder="nome@email.it"><small class="err">Inserisci un'email valida</small></div>
+      <div class="full steps2">
+        <input type="text" id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <a class="cta btn2" id="payBtn" href="#">Paga 65 € in sicurezza</a>
+        <div class="okmsg" id="errmsg" style="color:#ff8a8a"></div>
+        <p class="note" style="margin-top:2px">Tutti i campi sono obbligatori. Paghi sul sito sicuro SumUp (carta, Apple Pay, Google Pay). Subito dopo il pagamento ricevi via email la gift card in PDF con il tuo codice, pronta da inoltrare o stampare.</p>
+      </div>
+    </form>
   </div>
 </section>
 
 <section>
   <div class="wrap">
     <h2>Cosa regali</h2>
-    <p class="sub">Un'esperienza completa per scoprire l'apnea in sicurezza, ad Acireale.</p>
+    <p class="sub">Un'esperienza completa per scoprire l'apnea in sicurezza, ad Acireale. L'attrezzatura necessaria è fornita dal diving.</p>
     <div class="grid">
       <div class="card"><div class="num">2h</div><h3>Teoria</h3><p>Due ore con l'istruttore per capire come funziona l'apnea prima di entrare in acqua.</p></div>
-      <div class="card"><div class="num">1h</div><h3>In acqua</h3><p>Un'ora di pratica guidata, con l'istruttore al tuo fianco.</p></div>
+      <div class="card"><div class="num">1h</div><h3>In acqua</h3><p>Un'ora di pratica guidata, con l'istruttore al tuo fianco. <b>L'attrezzatura necessaria è fornita dal diving</b>: non devi portare nulla.</p></div>
       <div class="card"><div class="num">65€</div><h3>Una gift card tutta sua</h3><p>Intestata a chi la riceve, con il tuo messaggio. Digitale, pronta da inoltrare o stampare.</p></div>
     </div>
   </div>
@@ -225,24 +246,32 @@ footer img{height:54px;margin-bottom:12px;display:block}
 
 <div class="sticky" id="sticky"><span>Gift card Discovery<small>2h teoria + 1h acqua</small></span><a class="cta" href="#crea">Regala · 65 €</a></div>
 <script>
-const st=document.getElementById('sticky'),h=document.querySelector('.hero');
-new IntersectionObserver(e=>st.classList.toggle('on',!e[0].isIntersecting),{threshold:.15}).observe(h);
-</script>
-
-<script>
 (function(){
 const $=id=>document.getElementById(id),gc=$('gc'),gw=$('gcw');
 function fit(){const s=gw.clientWidth/1200;gc.style.transform='scale('+s+')';gw.style.height=(675*s)+'px'}
 fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(gw);
 const d=new Date();d.setFullYear(d.getFullYear()+1);const scad=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();$('v-scad').textContent=scad;
+const OCC={natale:{bg:'card-blank.jpg',ph:'Es. Buon Natale! Fai un bel respiro profondo.'},compleanno:{bg:'card-blank-compleanno.jpg',ph:'Es. Buon compleanno! Un respiro tutto per te.'}};
+let occ='natale';
+function setOcc(o){occ=o;gc.style.backgroundImage='url('+OCC[o].bg+')';$('f-msg').placeholder=OCC[o].ph;document.querySelectorAll('.occb').forEach(b=>{const on=b.dataset.occ===o;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})}
+document.querySelectorAll('.occb').forEach(b=>b.addEventListener('click',()=>setOcc(b.dataset.occ)));
 const M=[['f-per','v-per','Nome e cognome'],['f-da','v-da','Il tuo nome'],['f-msg','v-msg','Il tuo messaggio']];
-function upd(){M.forEach(([f,v,ph])=>{const val=$(f).value.trim(),el=$(v);el.textContent=val||ph;el.classList.toggle('ph',!val)});$('cnt').textContent=$('f-msg').value.length;
-const ok=$('f-per').value.trim()&&$('f-da').value.trim()&&/^\S+@\S+\.\S+$/.test($('f-mail').value.trim());$('payBtn').classList.toggle('off',!ok);return ok}
-['f-per','f-da','f-msg','f-mail'].forEach(i=>$(i).addEventListener('input',upd));upd();
+const mailOk=()=>/^\S+@\S+\.\S+$/.test($('f-mail').value.trim());
+function upd(){M.forEach(([f,v,ph])=>{const val=$(f).value.trim(),el=$(v);el.textContent=val||ph;el.classList.toggle('ph',!val)});$('cnt').textContent=$('f-msg').value.length}
+function valid(show){const r={'f-per':!!$('f-per').value.trim(),'f-da':!!$('f-da').value.trim(),'f-msg':!!$('f-msg').value.trim(),'f-mail':mailOk()};let ok=true,first=null;for(const k in r){if(!r[k]){ok=false;if(!first)first=k}if(show)$(k).classList.toggle('bad',!r[k])}if(show&&first)$(first).focus();return ok}
+['f-per','f-da','f-msg','f-mail'].forEach(i=>$(i).addEventListener('input',()=>{upd();if($(i).classList.contains('bad'))valid(false)||0;if($(i).classList.contains('bad')&&(i=='f-mail'?mailOk():$(i).value.trim()))$(i).classList.remove('bad')}));
+$('gform').addEventListener('input',()=>{$('errmsg').style.display='none'});$('f-msg').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+upd();
 const API='https://kiqumfsqcaukxazobszm.supabase.co/functions/v1/gc-create-order';let busy=false;
-$('payBtn').addEventListener('click',async function(e){e.preventDefault();if(busy||!upd())return;busy=true;const btn=this,old=btn.textContent;btn.textContent='Un attimo…';$('errmsg').style.display='none';
-try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({per:$('f-per').value,da:$('f-da').value,msg:$('f-msg').value,email:$('f-mail').value,website:$('f-web').value})});const j=await r.json();
+$('payBtn').addEventListener('click',async function(e){e.preventDefault();if(busy)return;$('errmsg').style.display='none';if(!valid(true)){$('errmsg').textContent='Compila tutti i campi obbligatori.';$('errmsg').style.display='block';return}
+busy=true;const btn=this,old=btn.textContent;btn.textContent='Un attimo…';
+try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({per:$('f-per').value,da:$('f-da').value,msg:$('f-msg').value,email:$('f-mail').value,occasion:occ,website:$('f-web').value})});const j=await r.json();
 if(r.ok&&j.url){location.href=j.url;return}throw new Error(j.error||'Errore')}catch(err){$('errmsg').textContent=err.message||'Errore, riprova.';$('errmsg').style.display='block';btn.textContent=old;busy=false}});
 })();
+</script>
+
+<script>
+const st=document.getElementById('sticky'),h=document.querySelector('.hero');
+new IntersectionObserver(e=>st.classList.toggle('on',!e[0].isIntersecting),{threshold:.15}).observe(h);
 </script></body>
 </html>
