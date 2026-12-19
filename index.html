@@ -122,12 +122,13 @@ footer img{height:54px;margin-bottom:12px;display:block}
 .req{color:#ff8a8a;font-style:normal}
 .form .err{display:none;color:#ff8a8a;font-weight:600}
 .bad~.err{display:block}
-.occ{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:980px;margin:18px auto 20px}
+.occ{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:980px;margin:18px auto 20px}
 .occb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:rgba(10,36,71,.8);border:2px solid var(--line);border-radius:14px;color:#fff;padding:12px 14px;cursor:pointer;font-family:inherit}
 .occb b{font-size:16px}.occb small{color:var(--mut);font-size:12.5px}
 .occb.on{border-color:var(--cy);box-shadow:0 0 0 3px rgba(25,195,238,.2)}
 .th{display:block;width:100%;aspect-ratio:16/6;border-radius:8px;background-size:cover;background-position:center;margin-bottom:6px}
-.th-n{background-image:url(card-blank.jpg)}.th-c{background-image:url(card-blank-compleanno.jpg)}
+.th-n{background-image:url(card-blank.jpg)}.th-c{background-image:url(card-blank-compleanno.jpg)}.th-l{background-image:url(card-blank-libera.jpg)}
+@media(max-width:700px){.occ{gap:8px}.occb{padding:8px}.occb b{font-size:13px}.occb small{font-size:11px}}
 .gc{transition:background-image .2s}
 .gval{font-size:17px}
 @media(max-width:700px){.hero{background-position:80% center}.hero:before{background:linear-gradient(90deg,rgba(4,18,42,.9) 0%,rgba(4,18,42,.6) 50%,rgba(4,18,42,.1) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 28%)}}
@@ -165,10 +166,11 @@ section,footer{position:relative;z-index:1}
 <section id="crea">
   <div class="wrap">
     <h2>Crea la tua gift card</h2>
-    <p class="sub">Scegli l'occasione, scrivi per chi è e cosa vuoi dirgli: vedi subito com'è fatto il buono. Poi paghi 65 € e ricevi subito la gift card via email.</p>
+    <p class="sub">Scegli la card, scrivi per chi è e cosa vuoi dirgli: vedi subito com'è fatto il buono. Poi paghi 65 € e ricevi subito la gift card via email.</p>
     <div class="occ" role="radiogroup" aria-label="Scegli la card">
       <button type="button" class="occb on" data-occ="natale" role="radio" aria-checked="true"><span class="th th-n"></span><b>Card Natale</b><small>Luci, neve e Babbo Natale sub</small></button>
       <button type="button" class="occb" data-occ="compleanno" role="radio" aria-checked="false"><span class="th th-c"></span><b>Card Compleanno</b><small>Coriandoli e "Buon compleanno"</small></button>
+      <button type="button" class="occb" data-occ="libera" role="radio" aria-checked="false"><span class="th th-l"></span><b>Card Libera</b><small>Per ogni occasione, senza auguri</small></button>
     </div>
     <div class="crea-prev"><div class="gcwrap" id="gcw"><div class="gc" id="gc"><div class="ga gval gs" style="left:60px;top:416px" id="v-per">Nome e cognome</div><div class="ga gval gs" style="left:360px;top:416px" id="v-da">Il tuo nome</div><div class="ga gval gs" style="left:60px;top:478px;font-style:italic;font-weight:500" id="v-msg">Il tuo messaggio</div><div class="ga gval gs" style="left:60px;top:540px" id="v-cod">BW-••••</div><div class="ga gval gs" style="left:360px;top:540px" id="v-scad">–</div></div></div><p class="note">Anteprima: il buono finale avrà il tuo codice e la scadenza a 1 anno dall'acquisto.</p></div>
     <form class="form formgrid" id="gform" autocomplete="off" novalidate onsubmit="return false">
@@ -269,9 +271,12 @@ const $=id=>document.getElementById(id),gc=$('gc'),gw=$('gcw');
 function fit(){const s=gw.clientWidth/1200;gc.style.transform='scale('+s+')';gw.style.height=(675*s)+'px'}
 fit();addEventListener('resize',fit);new ResizeObserver(fit).observe(gw);
 const d=new Date();d.setFullYear(d.getFullYear()+1);const scad=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();$('v-scad').textContent=scad;
-const OCC={natale:{bg:'card-blank.jpg',ph:'Es. Buon Natale! Fai un bel respiro profondo.'},compleanno:{bg:'card-blank-compleanno.jpg',ph:'Es. Buon compleanno! Un respiro tutto per te.'}};
+const OCC={natale:{bg:'card-blank.jpg',ph:'Es. Buon Natale! Fai un bel respiro profondo.'},compleanno:{bg:'card-blank-compleanno.jpg',ph:'Es. Buon compleanno! Un respiro tutto per te.'},libera:{bg:'card-blank-libera.jpg',ph:'Es. Per il tuo primo respiro nel blu.'}};
 let occ='natale';
-function setOcc(o){occ=o;gc.style.backgroundImage='url('+OCC[o].bg+')';$('f-msg').placeholder=OCC[o].ph;document.querySelectorAll('.occb').forEach(b=>{const on=b.dataset.occ===o;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})}
+const TK='https://kiqumfsqcaukxazobszm.supabase.co/rest/v1/rpc/gc_track',TKEY='sb_publishable_9YiJUA45r62HfT5KTidEdw_N0QICtoC',SRC=(new URLSearchParams(location.search).get('s')||'');
+function track(ev,o){try{fetch(TK,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:TKEY},body:JSON.stringify({p_ev:ev,p_src:SRC,p_occ:o||null})}).catch(()=>{})}catch(e){}}
+track('view');
+function setOcc(o){if(o!==occ&&typeof occ!=='undefined')track('card',o);occ=o;gc.style.backgroundImage='url('+OCC[o].bg+')';$('f-msg').placeholder=OCC[o].ph;document.querySelectorAll('.occb').forEach(b=>{const on=b.dataset.occ===o;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})}
 document.querySelectorAll('.occb').forEach(b=>b.addEventListener('click',()=>setOcc(b.dataset.occ)));
 const M=[['f-per','v-per','Nome e cognome'],['f-da','v-da','Il tuo nome'],['f-msg','v-msg','Il tuo messaggio']];
 const mailOk=()=>/^\S+@\S+\.\S+$/.test($('f-mail').value.trim());
@@ -281,7 +286,7 @@ function valid(show){const r={'f-per':!!$('f-per').value.trim(),'f-da':!!$('f-da
 $('gform').addEventListener('input',()=>{$('errmsg').style.display='none'});$('f-msg').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
 upd();
 const API='https://kiqumfsqcaukxazobszm.supabase.co/functions/v1/gc-create-order';let busy=false;
-$('payBtn').addEventListener('click',async function(e){e.preventDefault();if(busy)return;$('errmsg').style.display='none';if(!valid(true)){$('errmsg').textContent='Compila tutti i campi obbligatori.';$('errmsg').style.display='block';return}
+$('payBtn').addEventListener('click',async function(e){e.preventDefault();if(busy)return;track('pay_click',occ);$('errmsg').style.display='none';if(!valid(true)){$('errmsg').textContent='Compila tutti i campi obbligatori.';$('errmsg').style.display='block';return}
 busy=true;const btn=this,old=btn.textContent;btn.textContent='Un attimo…';
 try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({per:$('f-per').value,da:$('f-da').value,msg:$('f-msg').value,email:$('f-mail').value,occasion:occ,website:$('f-web').value})});const j=await r.json();
 if(r.ok&&j.url){location.href=j.url;return}throw new Error(j.error||'Errore')}catch(err){$('errmsg').textContent=err.message||'Errore, riprova.';$('errmsg').style.display='block';btn.textContent=old;busy=false}});

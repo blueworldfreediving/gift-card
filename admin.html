@@ -28,10 +28,14 @@ select{width:100%;background:#0a2447;border:1px solid rgba(120,200,255,.18);bord
   <label for="em">Email</label><input id="em" type="email" autocomplete="username">
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
   <div class="row"><button id="bin">Accedi</button><button id="bup" class="g">Prima volta? Crea accesso</button></div>
+  <div class="row"><button id="bforgot" class="g">Password dimenticata</button></div>
   <div id="lmsg" class="msg"></div>
   <p class="hint">Primo accesso: scegli una password, poi apri il link di conferma che ricevi via email e torna qui ad accedere. Solo gli indirizzi autorizzati vedono le impostazioni.</p>
 </div>
 
+<div id="rec" class="box hide"><h2>Scegli una nuova password</h2>
+  <label for="np">Nuova password (almeno 8 caratteri)</label><input id="np" type="password" autocomplete="new-password">
+  <div class="row"><button id="bnp">Salva password</button></div><div id="rmsg" class="msg"></div></div>
 <div id="app" class="hide">
   <div class="box"><h2>Stato</h2><div class="st" id="chips"></div><p class="small" id="who"></p></div>
 
@@ -58,9 +62,16 @@ select{width:100%;background:#0a2447;border:1px solid rgba(120,200,255,.18);bord
   <div class="box"><h2>Ordine di prova</h2>
     <p class="small">Crea un vero pagamento SumUp di importo ridotto, solo per provare tutto il percorso (pagamento, PDF, email a te). Poi puoi rimborsarlo da SumUp.</p>
     <label for="t_amt">Importo in € (da 0,50 a 10)</label><input id="t_amt" type="number" min="0.5" max="10" step="0.5" value="1">
-    <label for="t_occ">Card</label><select id="t_occ"><option value="natale">Natale</option><option value="compleanno">Compleanno</option></select>
+    <label for="t_occ">Card</label><select id="t_occ"><option value="natale">Natale</option><option value="compleanno">Compleanno</option><option value="libera">Libera</option></select>
     <div class="row"><button id="btest">Paga ordine di prova</button></div>
     <div id="tmsg" class="msg"></div>
+  </div>
+
+  <div class="box"><h2>Statistiche del sito</h2>
+    <div id="stt" class="small">Caricamento…</div>
+    <div class="tbl"><table><thead><tr><th>Giorno</th><th>Visite</th><th>Card scelte</th><th>Clic Paga</th></tr></thead><tbody id="stg"></tbody></table></div>
+    <p class="small" style="margin-top:10px">Visite per provenienza (ultimi 30 giorni): <span id="stf">–</span></p>
+    <p class="small">Per sapere da dove arrivano, usa link diversi: <b>?s=storia</b> per la Storia, <b>?s=bio</b> per il profilo, <b>?s=wa</b> per WhatsApp. Esempio: https://blueworldfreediving.github.io/gift-card/?s=storia</p>
   </div>
 
   <div class="box"><h2>Ordini recenti</h2><div class="tbl"><table><thead><tr><th>Data</th><th>Per / Da</th><th>Email</th><th>Codice</th><th>Stato</th><th></th></tr></thead><tbody id="ord"></tbody></table></div>
@@ -79,7 +90,13 @@ async function api(body){const {data:{session}}=await sb.auth.getSession();if(!s
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Errore');return j}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SL={pending:'in attesa',paid:'pagato',sent:'inviato',failed:'errore'};
-async function load(){try{const j=await api({action:'status'});$('login').classList.add('hide');$('app').classList.remove('hide');
+async function loadStats(){try{const {data,error}=await sb.rpc('gc_stats');if(error)throw error;
+ const g=data.giorni||[],sum=f=>g.reduce((a,x)=>a+x[f],0);
+ $('stt').innerHTML='Ultimi 14 giorni: <b>'+sum('view')+'</b> visite · <b>'+sum('card')+'</b> cambi card · <b>'+sum('pay')+'</b> clic su Paga · ordini reali pagati in totale: <b>'+data.ordini.pagati+'</b> (consegnati: '+data.ordini.inviati+')';
+ $('stg').innerHTML=g.map(x=>`<tr><td>${x.d}</td><td>${x.view}</td><td>${x.card}</td><td>${x.pay}</td></tr>`).join('');
+ $('stf').textContent=(data.fonti||[]).map(f=>f.src+': '+f.view).join(' · ')||'nessuna visita';
+ }catch(e){$('stt').textContent='Statistiche non disponibili: '+(e.message||e)}}
+async function load(){try{const j=await api({action:'status'});loadStats();$('login').classList.add('hide');$('app').classList.remove('hide');
  $('who').textContent='Connesso come '+j.email;
  $('chips').innerHTML=j.secrets.map(s=>`<span class="chip ${s.is_set?'ok':'no'}">${s.is_set?'✓':'✗'} ${LAB[s.name]}</span>`).join('');
  if(j.merchant)$('k_mc').placeholder='già salvato: '+j.merchant;if(j.gmailUser)$('k_gu').placeholder='già salvato: '+j.gmailUser;
@@ -95,5 +112,10 @@ $('btsum').onclick=async function(){this.disabled=true;say('amsg','Controllo in 
 $('btmail').onclick=async function(){this.disabled=true;say('amsg','Invio in corso…',true);try{const r=await api({action:'test_email'});say('amsg',r.message,r.ok)}catch(e){say('amsg',e.message,false)}this.disabled=false};
 $('btest').onclick=async function(){this.disabled=true;say('tmsg','Preparo il pagamento…',true);try{const r=await api({action:'test_order',amount:$('t_amt').value,occasion:$('t_occ').value});if(r.url){say('tmsg','Apro la pagina di pagamento SumUp…',true);location.href=r.url}else say('tmsg',r.message||r.error||'Errore',false)}catch(e){say('tmsg',e.message,false)}this.disabled=false};
 $('bout').onclick=async()=>{await sb.auth.signOut();location.reload()};
-sb.auth.getSession().then(({data})=>{if(data.session)load()});
+$('bforgot').onclick=async()=>{const em=$('em').value.trim();if(!em)return say('lmsg','Scrivi prima la tua email qui sopra.',false);
+ const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)return say('lmsg',error.message,false);say('lmsg','Se l\'indirizzo è registrato, ti arriva una mail con il link per scegliere una nuova password (controlla anche lo spam).',true)};
+$('bnp').onclick=async()=>{const p=$('np').value;if(p.length<8)return say('rmsg','Almeno 8 caratteri.',false);const {error}=await sb.auth.updateUser({password:p});if(error)return say('rmsg',error.message,false);say('rmsg','Password aggiornata.',true);history.replaceState(null,'',location.pathname);$('rec').classList.add('hide');load()};
+const REC=/type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){$('login').classList.add('hide');$('rec').classList.remove('hide')}});
+sb.auth.getSession().then(({data})=>{if(data.session&&!REC)load()});
 </script></body></html>
